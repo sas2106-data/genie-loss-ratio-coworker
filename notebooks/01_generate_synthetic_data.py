@@ -4,7 +4,7 @@
 # MAGIC
 # MAGIC Simulates the source systems of a European commercial P&C insurer (4 lines of business, 5 regions) and drops their
 # MAGIC files into the Unity Catalog volume `raw`, the way an FNOL system and brokers would. Nothing is written to tables yet:
-# MAGIC the Lakeflow pipeline (steps 02 to 04) ingests these files. All data is synthetic, with a fixed seed.
+# MAGIC steps 03 to 05 load them into the tables created in step 02, and the job in step 06 reloads them. All data is synthetic, with a fixed seed.
 # MAGIC
 # MAGIC | Folder in `/Volumes/<catalog>/<schema>/raw/` | Format | What it is |
 # MAGIC |---|---|---|
@@ -13,12 +13,12 @@
 # MAGIC
 # MAGIC Only this year's claims and premium are landed (from 1 January, or the last 180 days if that is longer), which keeps the
 # MAGIC tutorial small (about 38,000 claims) while the year-to-date and 90-day baselines stay complete. History is landed as one
-# MAGIC file per month, and the last 30 days as daily drops, so the pipeline sees both a backfill and a daily feed. Three **planted events** give the coworker something real to find:
+# MAGIC file per month, and the last 30 days as daily drops, so bronze sees both a backfill and a daily feed. Three **planted events** give the coworker something real to find:
 # MAGIC 1. **Hailstorm, DACH Property** (loss dates in the last 6 days): a burst of high-severity claims.
 # MAGIC 2. **Frequency creep, UK & Ireland Motor** (last 21 days): about 45% more collisions at normal severity.
 # MAGIC 3. **Large bodily-injury loss, Southern Europe Liability** (reported 3 days ago): one EUR 2.4m claim.
 # MAGIC
-# MAGIC A small share of records carry **planted data-quality defects** for step 03 to find: a cause-of-loss code that
+# MAGIC A small share of records carry **planted data-quality defects** for step 04 to find: a cause-of-loss code that
 # MAGIC contradicts the description (~2%), personal data in the free text (~3%), negative amounts, report dates in the future,
 # MAGIC non-EUR currency and duplicates resent in a later file.
 
@@ -284,7 +284,7 @@ for r in claims.itertuples(index=False):
     elif u < 0.061:
         rec["currency"] = "GBP"; stats["ccy"] += 1
     drops.setdefault(drop_of(r.report_date), []).append(rec)
-    if rng_files.random() < 0.01:                         # resent later: the pipeline must de-duplicate it
+    if rng_files.random() < 0.01:                         # resent later: silver must de-duplicate it
         later = drop_of(min(r.report_date + timedelta(days=1), last))
         drops.setdefault(later, []).append(dict(rec)); stats["dupes"] += 1
 

@@ -1,9 +1,9 @@
 # Databricks notebook source
 # MAGIC %md
-# MAGIC # 12 · Lakebase: snapshot what teams did back to Delta, and rate adequacy
+# MAGIC # 14 · Lakebase: snapshot what teams did back to Delta, and rate adequacy
 # MAGIC
-# MAGIC Copies the operational tables from Lakebase into Unity Catalog Delta tables, so that analytics, the Lakeflow
-# MAGIC pipeline and the Genie Agent see what teams did today:
+# MAGIC Copies the operational tables from Lakebase into Unity Catalog Delta tables, so that analytics,
+# MAGIC the daily job and the Genie Agent see what teams did today:
 # MAGIC
 # MAGIC | Lakebase | → Delta | Used by |
 # MAGIC |---|---|---|
@@ -66,7 +66,7 @@ display(spark.sql(f"SELECT team, status, count(*) actions FROM {FQ}.lr_action_st
 
 # COMMAND ----------
 
-# Re-apply the app grants (covers the synced table if it came online after step 10)
+# Re-apply the app grants (covers the synced table if it came online after step 12)
 grant_app(inst, DB, APP, SCHEMA)
 
 # COMMAND ----------

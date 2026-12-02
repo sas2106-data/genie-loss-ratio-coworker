@@ -1,11 +1,11 @@
 # Databricks notebook source
 # MAGIC %md
-# MAGIC # 06 · Genie Agent: "Loss Ratio Coworker"
+# MAGIC # 08 · Genie Agent: "Loss Ratio Coworker"
 # MAGIC
 # MAGIC Creates (or updates) a Genie Agent on the governed metric views, so Genie answers with the same loss ratio as the
-# MAGIC dashboard and the Genie One brief (step 08).
+# MAGIC dashboard and the Genie One brief (step 10).
 # MAGIC
-# MAGIC The Lakebase tables (team status, rate adequacy) are added once they exist: step 13 runs this notebook again.
+# MAGIC The Lakebase tables (team status, rate adequacy) are added once they exist: step 15 runs this notebook again.
 
 # COMMAND ----------
 
@@ -30,13 +30,13 @@ TABLES = {
     "mv_loss_run": "Governed metric view of the claim-level loss run by cause of loss, event, status and large-loss flag.",
     "v_loss_ratio_watchlist": "Today's RED/AMBER/GREEN watch per line of business and region with 7-day, 30-day and YTD loss ratio and the main driver.",
     "v_todays_actions": "Today's actions for downstream teams (Claims, Underwriting, Pricing, Reinsurance, Reserving, Finance) for each RED or AMBER segment, with priority and due date.",
-    "dq_daily_scorecard": "Daily data-quality scorecard from the Lakeflow pipeline: records checked, issues and pass rate per check (rule-based and Gen AI).",
+    "dq_daily_scorecard": "Daily data-quality scorecard from silver: records checked, issues and pass rate per check (rule-based and Gen AI).",
     "dq_claims_issues": "One row per claim data-quality issue (peril mismatch found by ai_classify, personal data found by ai_mask, negative amounts, date and currency errors) with an ai_query explanation and suggested fix. Personal data is masked.",
     "industry_benchmarks": "Public combined-ratio benchmarks (AM Best US P&C industry, Global Insurance Customer P&C) with sources.",
     "lr_targets": "Plan loss ratio, expense ratio, alert thresholds and owner team per line of business.",
 }
 
-# Added once the Lakebase snapshots exist (step 12); step 13 re-runs this notebook
+# Added once the Lakebase snapshots exist (step 14); step 15 re-runs this notebook
 EXTENDED_TABLES = {
     "lr_action_status": "Team status of each loss-ratio action (OPEN, ACKNOWLEDGED, IN_PROGRESS, DONE) with owner and note, snapshotted from the Lakebase operational store.",
     "gold_rate_adequacy": "Rate adequacy per line of business and region: 30-day loss ratio vs target, quotes, bind ratio and average rate change from the Lakebase pricing system, and proposed rate actions.",
@@ -105,7 +105,7 @@ def serialized_space():
     tables.update(extra)
     questions = SAMPLE_QUESTIONS + (EXTENDED_QUESTIONS if extra else [])
     examples = list(EXAMPLE_SQL)
-    if True:  # the data-quality tables come from the pipeline (step 03)
+    if True:  # the data-quality tables come from silver (step 04)
         examples.append(("Which data-quality checks failed today and why?",
                          f"SELECT s.check_name, s.check_type, s.issues, s.pass_rate, ANY_VALUE(i.ai_explanation) AS example_explanation "
                          f"FROM {fq('dq_daily_scorecard')} s LEFT JOIN {fq('dq_claims_issues')} i USING (report_date, check_name) "

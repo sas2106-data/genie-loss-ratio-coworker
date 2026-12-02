@@ -1,10 +1,10 @@
 # Databricks notebook source
 # MAGIC %md
-# MAGIC # 11 · Databricks App on Lakebase: the Action Desk
+# MAGIC # 13 · Databricks App on Lakebase: the Action Desk
 # MAGIC
 # MAGIC Deploys the Streamlit app in `app/action_desk/` (in this Git folder). Team leads acknowledge, own and close the
-# MAGIC actions published in step 10; the pricing desk approves or rejects proposed rate actions. Every change is a Postgres
-# MAGIC transaction in Lakebase, which step 12 copies back into Delta.
+# MAGIC actions published in step 12; the pricing desk approves or rejects proposed rate actions. Every change is a Postgres
+# MAGIC transaction in Lakebase, which step 14 copies back into Delta.
 # MAGIC
 # MAGIC The app reads `LAKEBASE_INSTANCE` and `LRC_SCHEMA` from `app/action_desk/app.yaml`: keep them in line with `00_setup`.
 

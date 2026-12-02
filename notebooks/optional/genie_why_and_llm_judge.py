@@ -2,7 +2,7 @@
 # MAGIC %md
 # MAGIC # Optional · Ask the Genie Agent why, then grade its answers with an LLM judge
 # MAGIC
-# MAGIC **Optional module: the main flow does not need it.** Run it any time after step 06.
+# MAGIC **Optional module: the main flow does not need it.** Run it any time after step 08.
 # MAGIC
 # MAGIC 1. For each RED or AMBER segment, ask the Loss Ratio Coworker Genie Agent *why* through the **Genie Conversation API**
 # MAGIC    and store the answer in `lr_alerts`.
@@ -21,7 +21,7 @@ from databricks.sdk import WorkspaceClient
 from pyspark.sql import functions as F
 
 w = WorkspaceClient()
-assert SPACE_ID, "Run step 06 first: it creates the Genie Agent"
+assert SPACE_ID, "Run step 08 first: it creates the Genie Agent"
 
 def ask_genie(question):
     """Genie Conversation API over REST."""

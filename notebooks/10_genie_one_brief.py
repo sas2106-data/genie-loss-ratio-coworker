@@ -1,6 +1,6 @@
 # Databricks notebook source
 # MAGIC %md
-# MAGIC # 08 · Genie One: the morning loss-ratio brief
+# MAGIC # 10 · Genie One: the morning loss-ratio brief
 # MAGIC
 # MAGIC Genie One is the assistant that reports to people where they work. Here it becomes the coworker's voice: a **skill**
 # MAGIC that reads the governed views through the Loss Ratio Coworker Genie Agent and writes the morning brief, then posts it

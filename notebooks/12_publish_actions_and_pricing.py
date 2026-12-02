@@ -1,8 +1,8 @@
 # Databricks notebook source
 # MAGIC %md
-# MAGIC # 10 · Lakebase: publish today's actions, record pricing transactions, sync the watchlist
+# MAGIC # 12 · Lakebase: publish today's actions, record pricing transactions, sync the watchlist
 # MAGIC
-# MAGIC Run it after step 09:
+# MAGIC Run it after step 11:
 # MAGIC
 # MAGIC 1. **Actions**: every row of `v_todays_actions` is inserted into Lakebase `ops.lr_actions` (`ON CONFLICT DO NOTHING`,
 # MAGIC    so a team's status, owner and note are never overwritten). Teams then work them in the Action Desk app.
@@ -11,7 +11,7 @@
 # MAGIC    `source_action_id`). All in a single Postgres transaction.
 # MAGIC 3. **Synced table**: refresh Delta `lr_watchlist_snapshot` and sync it into Lakebase as
 # MAGIC    `lr_watchlist_serving`, so the Action Desk app reads today's RAG status in milliseconds.
-# MAGIC 4. Grant the Action Desk app's service principal access to the operational tables (skipped until step 11 deploys the app).
+# MAGIC 4. Grant the Action Desk app's service principal access to the operational tables (skipped until step 13 deploys the app).
 
 # COMMAND ----------
 
@@ -37,7 +37,7 @@ FQ = f"`{CATALOG}`.`{SCHEMA}`"
 
 inst = ensure_instance(INSTANCE)
 
-# Today's actions from the governed view (step 05)
+# Today's actions from the governed view (step 07)
 actions = spark.sql(f"""SELECT alert_id, as_of_date, line_of_business, region, alert_status, primary_driver, team, priority,
                                action, due_within FROM {FQ}.v_todays_actions""").toPandas()
 watch = spark.table(f"{FQ}.v_loss_ratio_watchlist").toPandas()

@@ -1,6 +1,6 @@
 # Databricks notebook source
 # MAGIC %md
-# MAGIC # 07 · AI/BI dashboard: "Daily Loss Ratio Watch"
+# MAGIC # 09 · AI/BI dashboard: "Daily Loss Ratio Watch"
 # MAGIC
 # MAGIC Creates (or updates) and publishes an AI/BI dashboard on the same metric views and watchlist that Genie uses:
 # MAGIC year-to-date KPIs, the rolling 7-day loss ratio, today's watchlist and actions, data quality and public benchmarks.
@@ -145,7 +145,7 @@ def build() -> dict:
         table("actions", ["priority", "team", "line_of_business", "region", "primary_driver", "action", "due_within"],
               "Today's actions for downstream teams", 0, 17, 6, 6),
         table("dq", ["check_name", "check_type", "claims_with_issue", "avg_pass_rate"],
-              "Data quality from the pipeline (rules and Gen AI)", 0, 23, 6, 5),
+              "Data quality from silver (rules and Gen AI)", 0, 23, 6, 5),
     ]
     return {
         "datasets": [{"name": k, "displayName": k.replace("_", " ").title(), "queryLines": [" ".join(v.split()) + " "]}

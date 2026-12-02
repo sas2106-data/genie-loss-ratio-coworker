@@ -2,12 +2,12 @@
 # MAGIC %md
 # MAGIC # Optional · How good are the Gen AI data-quality checks? (precision, recall, LLM judge)
 # MAGIC
-# MAGIC **Optional: the main flow does not need it.** Run it any time after step 03.
+# MAGIC **Optional: the main flow does not need it.** Run it any time after step 04.
 # MAGIC
 # MAGIC Step 01 plants known defects into the raw files, so every Gen AI
 # MAGIC finding can be scored against ground truth:
 # MAGIC
-# MAGIC | Check (Lakeflow pipeline) | Gen AI function | Ground truth |
+# MAGIC | Check (silver, step 04) | Gen AI function | Ground truth |
 # MAGIC |---|---|---|
 # MAGIC | `peril_mismatch` | `ai_classify` reads the free-text description and infers the peril | coded `cause_of_loss` in the file differs from the source system (`truth_claims`, written by step 01) |
 # MAGIC | `pii_in_free_text` | `ai_mask` redacts names, phone numbers and emails | the description contains the seeded contact details |
@@ -76,7 +76,7 @@ display(ev)
 
 # MAGIC %md ## Misses and false alarms (what to tune)
 # MAGIC False alarms on `peril_mismatch` are usually narratives that fit two perils (e.g. a storm that caused water
-# MAGIC damage); tune the label list or the peril → cause mapping in the pipeline rather than the threshold.
+# MAGIC damage); tune the label list or the peril → cause mapping in silver (step 04) rather than the threshold.
 
 # COMMAND ----------
 
@@ -92,7 +92,7 @@ LIMIT 30
 # COMMAND ----------
 
 # MAGIC %md ## LLM judge: are the ai_query explanations right, actionable and safe?
-# MAGIC The explanations are written by the pipeline's model (Llama 3.3 70B). A different model family judges a sample of
+# MAGIC The explanations are written by the silver step's model (Llama 3.3 70B). A different model family judges a sample of
 # MAGIC them on four criteria, so the generator is not grading itself. Results are appended to `dq_explanation_judge`.
 
 # COMMAND ----------

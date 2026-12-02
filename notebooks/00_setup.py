@@ -8,11 +8,10 @@
 # MAGIC
 # MAGIC | Setting | What it is |
 # MAGIC |---|---|
-# MAGIC | `CATALOG`, `SCHEMA` | where everything is created: tables, views, the raw volume, the pipeline output |
+# MAGIC | `CATALOG`, `SCHEMA` | where everything is created: tables, views, the raw volume and the bronze, silver and gold tables |
 # MAGIC | `WAREHOUSE_ID` | serverless SQL warehouse for the Genie Agent and the dashboard; blank = the first serverless warehouse |
-# MAGIC | `LLM_ENDPOINT` | model used by `ai_query` in the silver data-quality step |
-# MAGIC | `MAX_AI_CLAIMS`, `AI_LOOKBACK_DAYS` | the Gen AI checks read at most about 2,000 of the most recent claims (keeps step 03 quick and cheap) |
-# MAGIC | `FULL_REFRESH` | set to `True` once if you re-run step 01, so the pipeline re-reads the new files |
+# MAGIC | `LLM_ENDPOINT` | model used by `ai_query` in the silver data-quality step (04) |
+# MAGIC | `MAX_AI_CLAIMS`, `AI_LOOKBACK_DAYS` | the Gen AI checks in silver read at most about 2,000 of the most recent claims (keeps step 04 quick and cheap) |
 # MAGIC | `LAKEBASE_*`, `APP_NAME` | Lakebase instance, database and the Action Desk app. If you change them, change `app/action_desk/app.yaml` too |
 # MAGIC | `JUDGE_ENDPOINT` | used only by the optional notebooks |
 
@@ -25,7 +24,6 @@ WAREHOUSE_ID = ""                         # blank = first serverless SQL warehou
 LLM_ENDPOINT = "databricks-meta-llama-3-3-70b-instruct"
 MAX_AI_CLAIMS = 2000                      # Gen AI checks run on at most this many of the newest claims
 AI_LOOKBACK_DAYS = 14                     # ... reported in the last N days
-FULL_REFRESH = False                      # True after re-running step 01 (used by step 02)
 
 DAILY_DROP_DAYS = 30                      # step 01 lands the last 30 days as daily files, older history as monthly files
 FILES_PER_DAY = 2
@@ -53,7 +51,7 @@ spark.sql(f"CREATE SCHEMA IF NOT EXISTS {FQ} COMMENT 'Genie Loss Ratio Coworker 
 spark.sql(f"CREATE VOLUME IF NOT EXISTS {FQ}.raw COMMENT 'Raw landing zone: FNOL claims (JSON) and premium bordereaux (CSV)'")
 RAW = f"/Volumes/{CATALOG}/{SCHEMA}/raw"
 spark.sql(f"CREATE TABLE IF NOT EXISTS {FQ}.lrc_settings (key STRING, value STRING, updated_at TIMESTAMP) "
-          "COMMENT 'Ids created by the tutorial notebooks (pipeline, Genie space, dashboard), so later steps can find them.'")
+          "COMMENT 'Ids created by the tutorial notebooks (job, Genie space, dashboard), so later steps can find them.'")
 
 
 def save_setting(key, value):
@@ -85,10 +83,16 @@ def repo_root():
     return root if root.startswith("/Workspace") else "/Workspace" + root
 
 
+# The medallion tables (created by step 02, loaded by steps 03-05, truncated and reloaded by the job in step 06)
+BRONZE_TABLES = ["bronze_fnol", "bronze_premium"]
+SILVER_TABLES = ["claims_genai_checks", "silver_claims", "silver_premium", "dq_claims_issues", "dq_daily_scorecard"]
+GOLD_TABLES = ["gold_daily_loss_run"]
+
+
 # names used inside the step notebooks
 INSTANCE = LAKEBASE_INSTANCE
 LAKEBASE_DB = DB = LAKEBASE_DATABASE
 APP = APP_NAME
 JUDGE = JUDGE_ENDPOINT
 SPACE_ID = get_setting("genie_space_id")
-print(f"Ready: {CATALOG}.{SCHEMA} · raw volume {RAW} · Genie space {SPACE_ID or '(created in step 06)'}")
+print(f"Ready: {CATALOG}.{SCHEMA} · raw volume {RAW} · Genie space {SPACE_ID or '(created in step 08)'}")

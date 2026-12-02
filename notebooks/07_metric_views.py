@@ -1,12 +1,12 @@
 # Databricks notebook source
 # MAGIC %md
-# MAGIC # 05 · Metric views: one governed loss-ratio definition
+# MAGIC # 07 · Metric views: one governed loss-ratio definition
 # MAGIC
 # MAGIC Everything that reports the loss ratio (Genie, the dashboard, the Genie One brief, the app) reads the objects built
 # MAGIC here, so the CUO, the CFO and every team see the same number.
 # MAGIC
 # MAGIC 1. `lr_targets` and `industry_benchmarks`: the plan per line of business and public reference points
-# MAGIC 2. `mv_loss_ratio` and `mv_loss_run`: Unity Catalog **metric views** on the pipeline's gold and silver tables
+# MAGIC 2. `mv_loss_ratio` and `mv_loss_run`: Unity Catalog **metric views** on the gold and silver tables
 # MAGIC 3. `v_loss_ratio_watchlist`: today's RED / AMBER / GREEN status per segment, with the driver
 # MAGIC 4. `lr_action_playbook` and `v_todays_actions`: who does what for each RED or AMBER segment
 # MAGIC 5. Tags for Genie Ontology
@@ -333,7 +333,7 @@ display(spark.sql("SELECT alert_id, priority, team, line_of_business, region, pr
 
 # MAGIC %md
 # MAGIC ## 5 · Tags for Genie Ontology
-# MAGIC Genie Ontology combines this curated Unity Catalog context (comments, which the pipeline and the views above
+# MAGIC Genie Ontology combines this curated Unity Catalog context (comments, which the tables from step 02 and the views above
 # MAGIC already carry, and tags) with what it infers from usage.
 
 # COMMAND ----------
